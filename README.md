@@ -1,4 +1,4 @@
-![CareerForge](docs/showcase/banner.png)
+![CareerForge](docs/showcase/banner.jpg)
 
 # CareerForge
 
