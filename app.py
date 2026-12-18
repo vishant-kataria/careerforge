@@ -841,7 +841,6 @@ def init_state():
         "user_id": None,
         "username": None,
         "full_name": None,
-        "show_page": "landing",
         # Chat
         "chat_history": [{"role": "ai", "content": "Hello! I'm your AI Career Coach 🚀\n\nI can help you with:\n• Interview prep & mock sessions\n• DSA strategies & problem patterns\n• Resume feedback & career planning\n• System design concepts\n\nWhat would you like to work on today?"}],
         # Resume
@@ -1904,57 +1903,62 @@ def render_authenticated_navbar():
         if st.button("Logout", key="logout_btn"):
             for key in list(st.session_state.keys()):
                 del st.session_state[key]
+            st.query_params["page"] = "signin"
             st.rerun()
 
 
 # -----------------------------------------------------------------
 # AUTH DIALOGS ΓÇö Sign In / Sign Up as separate pages
 # -----------------------------------------------------------------
+def auth_panel(title, subtitle):
+    st.markdown("""
+    <style>
+    .st-key-auth {
+        max-width: 460px;
+        margin: 4vh auto 0;
+        padding: clamp(18px, 4vw, 32px);
+        border: 1px solid #384467;
+        border-radius: 22px;
+        background: linear-gradient(145deg, #1c2541, #10182b);
+        box-shadow: 0 18px 60px #03081855;
+    }
+    .st-key-auth [data-testid="stForm"] {padding:0; border:none;}
+    .st-key-auth h1 {font-size: 1.9rem; padding: 0 0 6px;}
+    .st-key-auth .brand {color:#74e5ce; font-weight:700; letter-spacing:.12em; font-size:.8rem;}
+    .st-key-auth .intro {color:#c2cce0; margin-bottom:10px;}
+    </style>
+    """, unsafe_allow_html=True)
+    panel = st.container(key="auth")
+    with panel:
+        st.markdown(f"""
+        <div class="brand">CAREERFORGE</div>
+        <h1>{title}</h1>
+        <div class="intro">{subtitle}</div>
+        """, unsafe_allow_html=True)
+    return panel
+
+
 def render_signin_page():
-    """Render the Sign In page."""
-    st.markdown(
-        """
-        <div class="hero" style="padding-bottom:10px;">
-            <h1>Welcome Back</h1>
-            <p>Sign in to continue your career journey</p>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-    _, col_form, _ = st.columns([1.5, 2, 1.5])
-
-    with col_form:
-        st.markdown(
-            """
-            <div class="auth-header">
-                <h2>Sign In</h2>
-                <p>Enter your credentials</p>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-
+    with auth_panel("Welcome back", "Sign in to pick up where you left off."):
         with st.form("signin_form", clear_on_submit=False):
-            si_username = st.text_input("Username", key="si_user", placeholder="Enter your username")
-            si_password = st.text_input("Password", type="password", key="si_pass", placeholder="Enter your password")
+            si_username = st.text_input("Username", key="si_user", autocomplete="username", placeholder="Enter your username")
+            si_password = st.text_input("Password", type="password", key="si_pass", autocomplete="current-password", placeholder="Enter your password")
             si_submit = st.form_submit_button("Sign In", type="primary", use_container_width=True)
 
             if si_submit:
-                if not si_username or not si_password:
+                if not si_username.strip() or not si_password:
                     st.error("Please fill in all fields.")
                 else:
                     try:
                         user = db.authenticate_user(si_username.strip(), si_password)
-                    except Exception as e:
-                        st.error(f"⚠️ Database error: {e}")
-                        user = None
+                    except Exception:
+                        st.error("Account service unavailable. Please try again shortly.")
+                        return
                     if user:
                         st.session_state.authenticated = True
                         st.session_state.user_id = user["id"]
                         st.session_state.username = user["username"]
                         st.session_state.full_name = user["full_name"]
-                        st.session_state.show_page = "dashboard"
                         load_user_data()
                         st.rerun()
                     else:
@@ -1963,62 +1967,41 @@ def render_signin_page():
         st.markdown("")
         col_a, col_b = st.columns(2)
         with col_a:
-            if st.button("<- Back to Home", use_container_width=True):
-                st.session_state.show_page = "landing"
+            if st.button("Home", use_container_width=True):
+                st.query_params["page"] = "landing"
                 st.rerun()
         with col_b:
-            if st.button("Create Account ->", use_container_width=True):
-                st.session_state.show_page = "signup"
+            if st.button("Create account", use_container_width=True):
+                st.query_params["page"] = "signup"
                 st.rerun()
 
 
 def render_signup_page():
-    """Render the Sign Up page."""
-    st.markdown(
-        """
-        <div class="hero" style="padding-bottom:10px;">
-            <h1>Join CareerForge</h1>
-            <p>Create your free account and start your journey</p>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-    _, col_form, _ = st.columns([1.5, 2, 1.5])
-
-    with col_form:
-        st.markdown(
-            """
-            <div class="auth-header">
-                <h2>Sign Up</h2>
-                <p>It only takes a minute</p>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-
+    with auth_panel("Create your account", "Save your practice sessions and track your progress."):
         with st.form("signup_form", clear_on_submit=False):
-            su_fullname = st.text_input("Full Name", key="su_name", placeholder="Enter your full name")
-            su_email = st.text_input("Email", key="su_email", placeholder="Enter your email")
-            su_username = st.text_input("Username", key="su_user", placeholder="Choose a username")
-            su_password = st.text_input("Password", type="password", key="su_pass", placeholder="Create a password")
+            su_fullname = st.text_input("Full Name", key="su_name", autocomplete="name", placeholder="Enter your full name")
+            su_email = st.text_input("Email", key="su_email", autocomplete="email", placeholder="Enter your email")
+            su_username = st.text_input("Username", key="su_user", autocomplete="username", placeholder="Choose a username")
+            su_password = st.text_input("Password", type="password", key="su_pass", autocomplete="new-password", placeholder="At least 8 characters")
             su_submit = st.form_submit_button("Create Account", type="primary", use_container_width=True)
 
             if su_submit:
-                if not su_fullname or not su_username or not su_password or not su_email:
+                if not all(value.strip() for value in (su_fullname, su_username, su_password, su_email)):
                     st.error("Please fill in all fields.")
-                elif len(su_password) < 4:
-                    st.error("Password must be at least 4 characters.")
+                elif not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", su_email.strip()):
+                    st.error("Enter a valid email address.")
+                elif len(su_password) < 8:
+                    st.error("Password must be at least 8 characters.")
                 else:
                     try:
                         username_taken = db.check_username_exists(su_username.strip())
-                    except Exception as e:
-                        st.error(f"⚠️ Database error: {e}")
-                        username_taken = None
+                    except Exception:
+                        st.error("Account service unavailable. Please try again shortly.")
+                        return
 
                     if username_taken:
                         st.error("Username already taken. Try another one.")
-                    elif username_taken is not None:
+                    else:
                         try:
                             user_id = db.create_user(
                                 username=su_username.strip(),
@@ -2026,18 +2009,15 @@ def render_signup_page():
                                 email=su_email.strip(),
                                 password=su_password,
                             )
-                        except Exception as e:
-                            st.error(f"⚠️ Database error: {e}")
-                            user_id = None
+                        except Exception:
+                            st.error("Account service unavailable. Please try again shortly.")
+                            return
                         if user_id:
                             st.session_state.authenticated = True
                             st.session_state.user_id = user_id
                             st.session_state.username = su_username.strip()
                             st.session_state.full_name = su_fullname.strip()
-                            st.session_state.show_page = "dashboard"
                             load_user_data()
-                            st.success("Account created! Redirecting...")
-                            time.sleep(1)
                             st.rerun()
                         else:
                             st.error("Username or email already exists.")
@@ -2045,12 +2025,12 @@ def render_signup_page():
         st.markdown("")
         col_a, col_b = st.columns(2)
         with col_a:
-            if st.button("<- Back to Home", key="back_home_su", use_container_width=True):
-                st.session_state.show_page = "landing"
+            if st.button("Home", key="back_home_su", use_container_width=True):
+                st.query_params["page"] = "landing"
                 st.rerun()
         with col_b:
-            if st.button("Already have an account? Sign In ->", key="goto_signin", use_container_width=True):
-                st.session_state.show_page = "signin"
+            if st.button("Sign in", key="goto_signin", use_container_width=True):
+                st.query_params["page"] = "signin"
                 st.rerun()
 
 
@@ -3790,11 +3770,11 @@ function navigateTo(page) {
         """, unsafe_allow_html=True)
     with btn1_col:
         if st.button("Sign In", key="topbar_signin", use_container_width=True):
-            st.session_state.show_page = "signin"
+            st.query_params["page"] = "signin"
             st.rerun()
     with btn2_col:
         if st.button("Sign Up", key="topbar_signup", type="primary", use_container_width=True):
-            st.session_state.show_page = "signup"
+            st.query_params["page"] = "signup"
             st.rerun()
 
     # ── Landing page HTML (starts immediately below navbar box) ──
@@ -3809,28 +3789,17 @@ def main():
     load_css()
     init_state()
 
-    if not GEMINI_OK:
-        st.warning("API key not configured. AI features won't work.")
-
-    # Initialize page routing
-    if "show_page" not in st.session_state:
-        st.session_state.show_page = "landing"
-
-    # Read navigation from URL query params
-    qp = st.query_params
-    if "page" in qp:
-        requested = qp["page"]
-        if requested in ("signin", "signup", "landing"):
-            st.session_state.show_page = requested
-            st.query_params.clear()
-            st.rerun()
-
-    # If authenticated, force to dashboard
+    page = st.query_params.get("page", "landing")
     if st.session_state.authenticated:
-        st.session_state.show_page = "dashboard"
-
-    # Route to the correct page
-    page = st.session_state.show_page
+        page = "dashboard"
+        if "page" in st.query_params:
+            del st.query_params["page"]
+        if not GEMINI_OK:
+            st.warning("AI features are unavailable until an API key is configured.")
+    elif page in ("login", "dashboard"):
+        page = "signin"
+    elif page not in ("signin", "signup"):
+        page = "landing"
 
     if page == "landing":
         render_landing_page()
@@ -3840,7 +3809,7 @@ def main():
         render_signup_page()
     elif page == "dashboard":
         if not st.session_state.authenticated:
-            st.session_state.show_page = "landing"
+            st.query_params["page"] = "landing"
             st.rerun()
             return
 

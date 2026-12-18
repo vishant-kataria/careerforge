@@ -8,6 +8,7 @@ Falls back to local SQLite for offline/local development.
 import json
 import datetime
 import hashlib
+import hmac
 import os
 
 # -----------------------------------------------------------------
@@ -247,8 +248,10 @@ def init_db():
 # USER OPERATIONS
 # =================================================================
 
-def _hash_password(password):
-    return hashlib.sha256(password.encode('utf-8')).hexdigest()
+def _hash_password(password, salt=None):
+    salt = salt or os.urandom(16)
+    digest = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, 600000)
+    return f"pbkdf2_sha256$600000${salt.hex()}${digest.hex()}"
 
 
 def create_user(username, full_name="", email="", skills=None, goal="SDE", password=""):
@@ -274,7 +277,7 @@ def create_user(username, full_name="", email="", skills=None, goal="SDE", passw
             )
             conn.commit()
             return cur.lastrowid
-    except Exception:
+    except (psycopg2.errors.UniqueViolation if USE_POSTGRES else sqlite3.IntegrityError):
         conn.rollback()
         return None
     finally:
@@ -282,13 +285,23 @@ def create_user(username, full_name="", email="", skills=None, goal="SDE", passw
 
 
 def authenticate_user(username, password):
+    if not password:
+        return None
     row = _run("SELECT * FROM users WHERE username = %s", (username,), fetch_one=True)
-    if row:
-        user = dict(row)
-        if user["password_hash"] == _hash_password(password):
-            user["skills"] = json.loads(user["skills"])
-            return user
-    return None
+    stored = row.pop("password_hash") if row else ""
+    if stored.startswith("pbkdf2_sha256$600000$"):
+        salt = bytes.fromhex(stored.split("$")[2])
+        if not hmac.compare_digest(stored, _hash_password(password, salt)):
+            return None
+    else:
+        # Upgrade legacy SHA-256 records only after verifying the password.
+        replacement = _hash_password(password)
+        if not hmac.compare_digest(stored, hashlib.sha256(password.encode()).hexdigest()):
+            return None
+        _run("UPDATE users SET password_hash = %s WHERE id = %s AND password_hash = %s",
+             (replacement, row["id"], stored))
+    row["skills"] = json.loads(row["skills"])
+    return row
 
 
 def check_username_exists(username):
