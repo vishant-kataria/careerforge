@@ -1,127 +1,40 @@
-<p align="center">
-  <img src="https://img.shields.io/badge/Hackathon-Hack%20AI%202.0-blueviolet?style=for-the-badge&logo=hackthebox&logoColor=white" alt="Hack AI 2.0"/>
-  <a href="https://vishant-kataria.github.io/Hack_AI_2.0_project/HTML/team.html"><img src="https://img.shields.io/badge/Team-The%20Renegades-ff6f61?style=for-the-badge&logo=teamspeak&logoColor=white" alt="The Renegades"/></a>
-  <img src="https://img.shields.io/badge/Duration-24%20Hours-00c853?style=for-the-badge&logo=clockify&logoColor=white" alt="24 Hours"/>
-</p>
+# CareerForge
 
+[Try the app](https://careerforgeofficial.streamlit.app/) · [Meet the team](HTML/team.html) · [Application](app.py)
 
-<h1 align="center">🚀 Hack AI 2.0 — Team The Renegades</h1>
+CareerForge helps students plan what to learn next. The Streamlit app uses Gemini to review a résumé and suggest a learning path. Team The Renegades built the prototype during the 24-hour Hack AI 2.0 event.
 
-<p align="center">
-  <i>Built with ☕, 💡, and zero sleep in 24 hours.</i>
-</p>
+### Try it
 
----
+Use a fictional student profile or a sample résumé with personal details removed. Explore the feedback and compare the suggested skills with the role you have in mind. AI features can send the content you provide to Gemini.
 
-## 📌 About the Project
+### Local setup
 
-This repository contains the complete source code of the project built by **Team The Renegades** during the **Hack AI 2.0** hackathon. The project was conceptualized, designed, and developed within a 24-hour window.
+From the repository root, activate a Python virtual environment and install the dependencies.
 
-> **Note:** The problem statement / topic will be updated here once officially announced at the hackathon.
-
----
-
-## 👥 Team Members
-
-| # | Name | Role |
-|---|------|------|
-| 1 | **Vishant** | 🏆 Team Leader |
-| 2 | **Kulrajveer Singh** | Team Member |
-| 3 | **Shubh Singh Bhadauriya** | Team Member |
-| 4 | **Rishu** | Team Member |
-
----
-
-## 🛠️ Tech Stack
-
-| Layer | Technologies |
-|-------|-------------|
-| **Frontend/App** | Python, Streamlit, Plotly |
-| **Logic/Data** | Pandas (mocked for demo) |
-| **AI / ML** | Simulated Responses for Demo |
-| **Deployment** | Local (`streamlit run`) |
-
-> The tech stack is built around a rapid-prototyping architecture using Streamlit to showcase "Agentic" capabilities smoothly.
-
----
-
-## 📂 Project Structure
-
-```
-Hack_AI_2.0_project/
-├── app.py              # Main Streamlit Application
-├── requirements.txt    # Python dependencies
-├── .streamlit/         # Custom theming config
-├── index.html          # Legacy simple landing
-├── README.md           # Project documentation
-└── ...                 
+```sh
+python -m pip install -r requirements.txt
 ```
 
----
+Set `GEMINI_API_KEY` in your private Streamlit secrets for AI features. The database layer supports local SQLite and an optional PostgreSQL connection through `DATABASE_URL`. Keep credentials outside version control.
 
-## 🚀 Getting Started
-
-### Prerequisites
-
-- Python 3.8+
-- [Git](https://git-scm.com/) installed on your machine
-
-### Installation & Setup
-
-```bash
-# Clone the repository
-git clone https://github.com/<your-username>/Hack_AI_2.0_project.git
-
-# Navigate into the project directory
-cd Hack_AI_2.0_project
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Run the Streamlit Application
-streamlit run app.py
+```sh
+python -m streamlit run app.py
 ```
 
----
+Open the local URL Streamlit prints. If AI feedback is unavailable, check the Gemini configuration before changing the database.
 
-## ✨ Features
+### Project map
 
-- 🎨 Modern, responsive UI design
-- ⚡ Fast and lightweight
-- 🤖 AI-powered functionality *(details TBD)*
-- 📱 Mobile-friendly layout
-- 🔒 Secure and scalable architecture
+| File | Responsibility |
+| --- | --- |
+| [app.py](app.py) | Student interface, career guidance and Gemini requests |
+| [database.py](database.py) | Database connections and persistence |
+| [static/landing.html](static/landing.html) | Landing page |
+| [.streamlit/config.toml](.streamlit/config.toml) | Streamlit configuration |
 
-> Features will be updated as development progresses during the hackathon.
+### Team The Renegades
 
----
+**Vishant Kataria** (team lead) · **Kulrajveer Singh** · **Shubh Singh Bhadauriya** · **Rishu**
 
-## 📸 Screenshots
-
-> Screenshots and demo GIFs will be added here once the project is ready.
-
----
-
-## 🤝 Contributing
-
-This is a hackathon project built by **The Renegades**. While we're not accepting external contributions during the event, feel free to fork the repo and build upon it after the hackathon!
-
----
-
-## 📜 License
-
-This project is open source and available under the [MIT License](LICENSE).
-
----
-
-## 🙏 Acknowledgements
-
-- **Hack AI 2.0** organizers and mentors for the opportunity
-- All open-source libraries and tools that made this possible
-- Copious amounts of caffeine ☕
-
----
-
-<p align="center">
-  Made with ❤️ by <b>Team The Renegades</b> at <b>Hack AI 2.0</b>
-</p>
+Thanks to the Hack AI 2.0 organizers and mentors.
