@@ -1993,34 +1993,33 @@ def render_signup_page():
                 elif len(su_password) < 8:
                     st.error("Password must be at least 8 characters.")
                 else:
+                    username = su_username.strip()
+                    email = su_email.strip()
                     try:
-                        username_taken = db.check_username_exists(su_username.strip())
+                        # Let the unique constraints arbitrate concurrent submissions.
+                        user_id = db.create_user(
+                            username=username, full_name=su_fullname.strip(),
+                            email=email, password=su_password,
+                        )
+                        if user_id is not None:
+                            user = dict(id=user_id, username=username, full_name=su_fullname.strip())
+                        else:
+                            # A previous submit may have committed before the redirect.
+                            user = db.authenticate_user(username, su_password)
+                            if not user or (user.get("email") or "").casefold() != email.casefold():
+                                user = None
                     except Exception:
                         st.error("Account service unavailable. Please try again shortly.")
-                        return
-
-                    if username_taken:
-                        st.error("Username already taken. Try another one.")
                     else:
-                        try:
-                            user_id = db.create_user(
-                                username=su_username.strip(),
-                                full_name=su_fullname.strip(),
-                                email=su_email.strip(),
-                                password=su_password,
-                            )
-                        except Exception:
-                            st.error("Account service unavailable. Please try again shortly.")
-                            return
-                        if user_id:
+                        if user:
                             st.session_state.authenticated = True
-                            st.session_state.user_id = user_id
-                            st.session_state.username = su_username.strip()
-                            st.session_state.full_name = su_fullname.strip()
+                            st.session_state.user_id = user["id"]
+                            st.session_state.username = user["username"]
+                            st.session_state.full_name = user["full_name"]
                             load_user_data()
                             st.rerun()
                         else:
-                            st.error("Username or email already exists.")
+                            st.error("This username or email is already registered. If you already created an account, select Sign in below. Otherwise, choose a different username or email.")
 
         st.markdown("")
         col_a, col_b = st.columns(2)

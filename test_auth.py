@@ -40,6 +40,22 @@ def check_auth():
     submit("Create Account")
     assert app.session_state["authenticated"]
     submit("Logout")
+    submit("Create account")
+    for username, email, password, expected in (
+        ("testuser", "test@example.com", "wrongpass", False),
+        ("testuser", "other@example.com", "testing123", False),
+        ("otheruser", "test@example.com", "testing123", False),
+        ("testuser", "test@example.com", "testing123", True),
+    ):
+        app.text_input(key="su_name").set_value("Changed")
+        app.text_input(key="su_email").set_value(email)
+        app.text_input(key="su_user").set_value(username)
+        app.text_input(key="su_pass").set_value(password)
+        submit("Create Account")
+        assert app.session_state["authenticated"] == expected
+    assert app.session_state["full_name"] == "Test"
+    assert db._run("SELECT COUNT(*) AS n FROM users WHERE username=%s", ("testuser",), fetch_one=True)["n"] == 1
+    submit("Logout")
     for password in ("incorrect", "testing123"):
         app.text_input(key="si_user").set_value("testuser")
         app.text_input(key="si_pass").set_value(password)
