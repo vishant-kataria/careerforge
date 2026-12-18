@@ -1,8 +1,24 @@
+![CareerForge](docs/showcase/banner.png)
+
 # CareerForge
 
 [Try the app](https://careerforgeofficial.streamlit.app/) · [Meet the team](HTML/team.html) · [Application](app.py)
 
 CareerForge helps students plan what to learn next. The Streamlit app uses Gemini to review a résumé and suggest a learning path. Team The Renegades built the prototype during the 24-hour Hack AI 2.0 event.
+
+![CareerForge landing page](docs/showcase/screen.jpg)
+
+### How the app handles a request
+
+```mermaid
+flowchart LR
+  Student --> App[Streamlit interface]
+  App -->|Career guidance| Gemini
+  Gemini --> App
+  App --> Data[Database adapter]
+  Data --> Local[(SQLite)]
+  Data --> Hosted[(PostgreSQL)]
+```
 
 ### Try it
 
