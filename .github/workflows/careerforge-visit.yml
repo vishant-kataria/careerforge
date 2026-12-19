@@ -1,0 +1,55 @@
+name: CareerForge browser check
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/careerforge-visit.yml']
+
+permissions: {}
+
+concurrency:
+  group: careerforge-browser-check
+  cancel-in-progress: false
+
+jobs:
+  visit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.66.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Verify the public CareerForge homepage
+        run: |
+          node <<'JS'
+          const { chromium } = require('playwright');
+          (async () => {
+            const browser = await chromium.launch();
+            try {
+              const page = await browser.newPage();
+              await page.goto('https://careerforgeofficial.streamlit.app/', {
+                waitUntil: 'domcontentloaded', timeout: 60000
+              });
+              const app = page.frameLocator('iframe[title="streamlitApp"]');
+              const signIn = app.getByRole('button', {name: 'Sign In', exact: true});
+              const wake = page.getByRole('button', {name: /wake (?:it|the app|this app) up|wake up/i});
+              const result = await Promise.any([
+                signIn.waitFor({timeout: 90000}).then(() => 'ready'),
+                wake.waitFor({timeout: 90000}).then(() => 'sleeping')
+              ]);
+              if (result === 'sleeping') {
+                console.log('Requesting startup from the Streamlit sleep screen.');
+                await wake.click();
+              }
+              await signIn.waitFor({timeout: 150000});
+              await app.getByRole('button', {name: 'Sign Up', exact: true}).waitFor();
+              console.log('CareerForge loaded with Sign In and Sign Up visible.');
+            } finally {
+              await browser.close();
+            }
+          })().catch(error => { console.error(error); process.exitCode = 1; });
+          JS
