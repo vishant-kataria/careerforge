@@ -1,0 +1,36 @@
+name: Publish CareerForge team site
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', 'HTML/**', '.github/workflows/team-pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: careerforge-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: |
+          mkdir -p site/HTML
+          cp index.html site/
+          cp HTML/team.html site/HTML/
+          cp -r HTML/assets site/HTML/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: publish
+        uses: actions/deploy-pages@v4

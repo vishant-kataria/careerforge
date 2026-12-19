@@ -2,7 +2,7 @@
 
 # CareerForge
 
-[Try the app](https://careerforgeofficial.streamlit.app/) · [Meet the team](HTML/team.html) · [Application](app.py)
+[Try the app](https://careerforgeofficial.streamlit.app/) · [Meet the team](https://vishant-kataria.github.io/careerforge/HTML/team.html) · [Application](app.py)
 
 CareerForge helps students plan what to learn next. The Streamlit app uses Gemini to review a résumé and suggest a learning path. Team The Renegades built the prototype during the 24-hour Hack AI 2.0 event.
 
